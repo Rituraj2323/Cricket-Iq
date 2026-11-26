@@ -142,10 +142,16 @@ export async function buildTeam(format: string, pitchType: string, conditions: s
     } else {
       const avg = stats.avg || 25;
       const sr = stats.sr || 100;
+      const fifties = stats.fifties || 0;
+      const hundreds = stats.hundreds || 0;
       if (isT20) {
-        perf = Math.max(0, (sr - 115) / 55) * 55 + Math.min(35, (avg / 45) * 35);
+        // SR: 55pts max (baseline 110, elite 175) | Avg: 30pts max | Volume/consistency: 15pts
+        const srPts = Math.max(0, Math.min(55, (sr - 110) / 65) * 55);
+        const avgPts = Math.min(30, (avg / 55) * 30);
+        const volPts = Math.min(15, fifties * 0.25 + hundreds * 3.0);
+        perf = srPts + avgPts + volPts;
       } else {
-        perf = Math.min(55, (avg / 55) * 55) + Math.max(0, (sr - 75) / 35) * 25 + Math.min(15, (stats.hundreds || 0) * 1.5 + (stats.fifties || 0) * 0.2);
+        perf = Math.min(55, (avg / 55) * 55) + Math.max(0, (sr - 75) / 35) * 25 + Math.min(15, hundreds * 1.5 + fifties * 0.2);
       }
     }
 

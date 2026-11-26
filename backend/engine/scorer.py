@@ -243,14 +243,20 @@ def score_player_for_context(player: Dict, fmt: str, pitch_type: str, conditions
     else:  # Batsman or Wicket-keeper
         avg = stats.get('avg', 25.0) or 25.0
         sr = stats.get('sr', 100.0) or 100.0
+        fifties = stats.get('fifties', 0) or 0
+        hundreds = stats.get('hundreds', 0) or 0
         if fmt_key == 't20i':
-            sr_pts = max(0.0, (sr - 115.0) / 55.0) * 55.0
-            avg_pts = min(35.0, (avg / 45.0) * 35.0)
-            perf_score = sr_pts + avg_pts
+            # SR: 55% weight — good SR baseline at 125, excellent at 175
+            sr_pts = max(0.0, min(55.0, (sr - 110.0) / 65.0) * 55.0)
+            # Average: 30% weight — good avg baseline at 30, elite at 55+
+            avg_pts = min(30.0, (avg / 55.0) * 30.0)
+            # Volume/consistency bonus: 15% — 50s and 100s reward consistent run-scorers
+            vol_pts = min(15.0, fifties * 0.25 + hundreds * 3.0)
+            perf_score = sr_pts + avg_pts + vol_pts
         else:  # ODI
             avg_pts = min(55.0, (avg / 55.0) * 55.0)
             sr_pts = max(0.0, (sr - 75.0) / 35.0) * 25.0
-            vol_pts = min(15.0, (stats.get('hundreds', 0) * 1.5 + stats.get('fifties', 0) * 0.2))
+            vol_pts = min(15.0, (hundreds * 1.5 + fifties * 0.2))
             perf_score = avg_pts + sr_pts + vol_pts
 
     # 3. Pitch & Conditions bonuses
